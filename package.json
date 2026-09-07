@@ -1,0 +1,80 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "omni-hub",
+  "title": "Omni Hub",
+  "description": "文娱生活多合一聚合搜索助手：整合豆瓣电影/图书评分、HowLongToBeat游戏时长看板、有道词典即时互译、小红书与网盘快捷直达",
+  "icon": "icon.png",
+  "author": "wadeliu",
+  "categories": [
+    "Media",
+    "Productivity"
+  ],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "douban",
+      "title": "豆瓣搜索",
+      "subtitle": "电影 / 电视剧 / 图书 / 音乐",
+      "description": "实时检索豆瓣评分、演职员/作者阵容，支持快捷键 ⌘+D 展开双栏详情看板与海报",
+      "mode": "view"
+    },
+    {
+      "name": "howlongtobeat",
+      "title": "HowLongToBeat",
+      "subtitle": "游戏通关时长即时看板",
+      "description": "实时查询全球游戏主线、全成就通关时长，原生双栏详细看板与 Steam 商店联动",
+      "mode": "view"
+    },
+    {
+      "name": "youdao",
+      "title": "有道词典",
+      "subtitle": "英汉双向即时互译",
+      "description": "中英双向即时查词与发音释义，支持快捷复制与例句解析",
+      "mode": "view"
+    },
+    {
+      "name": "xiaohongshu",
+      "title": "小红书搜索",
+      "subtitle": "生活灵感与笔记探索",
+      "description": "快捷检索小红书穿搭、美食、旅行攻略与生活笔记",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "query",
+          "placeholder": "搜索笔记或穿搭、攻略",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "alipan",
+      "title": "阿里盘搜",
+      "subtitle": "影视与学习资源搜索",
+      "description": "聚合检索阿里网盘影视、无损音乐与学习课件资料",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "query",
+          "placeholder": "搜索云盘资源",
+          "type": "text",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.90.0",
+    "@raycast/utils": "^1.18.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/react": "^19.0.0",
+    "typescript": "^5.4.0"
+  },
+  "scripts": {
+    "build": "ray build -e dist",
+    "dev": "ray develop"
+  }
+}
