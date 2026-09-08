@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Modern All-in-One Media, Entertainment & Daily Search Hub</strong><br>
-  Integrates Douban Movies/Books, HowLongToBeat Game Completion Times, Youdao Dictionary, Xiaohongshu & Cloud Drive Search
+  Tailored native icons and rich dual-column dashboards for game stats, movies/books, dictionary, and web exploration
 </p>
 
 <p align="center">
@@ -23,9 +23,23 @@
 
 ---
 
-## 📸 Visual Showcase
+## 🌟 Command Matrix & Dedicated Icons
 
-### 🎮 HowLongToBeat Native Live Dashboard (e.g. Hades)
+Every command is equipped with a **dedicated high-resolution native icon** for instant recognition inside Raycast:
+
+| Icon | Command | ID | View Mode | Key Capabilities |
+| :---: | :--- | :--- | :--- | :--- |
+| <img src="./assets/hltb.png" width="36" height="36" style="border-radius: 8px;" /> | **HowLongToBeat** | `howlongtobeat` | Native Split View | Real-time game duration stats across 4 dimensions (Main Story, Main+Extras, Completionist, All Styles). Shows player reviews, backlog/playing stats, and `⌥ + ↵` Steam integration. |
+| <img src="./assets/douban.png" width="36" height="36" style="border-radius: 8px;" /> | **Douban Search** | `douban` | Native Split View | Comprehensive search across movies, TV series, books, and music with ratings, posters, cast/authors, and synopsis. Toggle full detail view via `⌘ + D`. |
+| <img src="./assets/youdao.png" width="36" height="36" style="border-radius: 8px;" /> | **Youdao Dictionary** | `youdao` | Native List View | Real-time bidirectional Chinese-English translation with phonetic symbols, definitions, and bilingual example sentences. Instant copy on Enter. |
+| <img src="./assets/xiaohongshu.png" width="36" height="36" style="border-radius: 8px;" /> | **Xiaohongshu Search** | `xiaohongshu` | Quick Link | Instantly open browser queries for food, travel guides, fashion, and lifestyle notes. |
+| <img src="./assets/alipan.png" width="36" height="36" style="border-radius: 8px;" /> | **Alipan Search** | `alipan` | Quick Link | Quick search for movies, music, and educational resources on Alibaba Cloud Drive. |
+
+---
+
+## 📸 Visual Showcase (Screenshots for Every Feature)
+
+### 1. 🎮 HowLongToBeat Game Duration Dashboard
 
 Inspect global crowdsourced game completion times, core milestone metrics, and player community stats natively inside Raycast without opening a browser:
 
@@ -33,17 +47,52 @@ Inspect global crowdsourced game completion times, core milestone metrics, and p
   <img src="./docs/images/hltb_preview.jpg" alt="HowLongToBeat Preview" width="850" style="border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);" />
 </p>
 
+- 🎯 **Main Story**: Average hours required for main story completion with real player submission counts;
+- ⚔️ **Main + Extras**: Time for completing main story plus side quests;
+- 🏆 **Completionist**: 100% completion / platinum trophy milestone hours;
+- 📊 **Player Stats**: Positive review percentage, active players, backlog, and retirement metrics;
+- 🕹️ **Steam Ecosystem**: Press `⌥ + Enter` to open or search directly in the Steam Store.
+
 ---
 
-## ✨ Feature Matrix
+### 2. 🎬 Douban Search: Movies, TV Series, Books & Music
 
-| Command | ID | View Mode | Key Capabilities |
-| :--- | :--- | :--- | :--- |
-| **HowLongToBeat** | `howlongtobeat` | Native Split View | Real-time game duration stats across 4 dimensions (Main Story, Main+Extras, Completionist, All Styles). Shows player reviews, backlog/playing stats, and `⌥ + ↵` Steam integration. |
-| **Douban Search** | `douban` | Native Split View | Comprehensive search across movies, TV series, books, and music with ratings, posters, cast/authors, and synopsis. Toggle full detail view via `⌘ + D`. |
-| **Youdao Dictionary** | `youdao` | Native List View | Real-time bidirectional Chinese-English translation with phonetic symbols, definitions, and bilingual example sentences. Instant copy on Enter. |
-| **Xiaohongshu Search** | `xiaohongshu` | Quick Link | Instantly open browser queries for food, travel guides, fashion, and lifestyle notes. |
-| **Alipan Search** | `alipan` | Quick Link | Quick search for movies, music, and educational resources on Alibaba Cloud Drive. |
+Instant response from Douban's official Rexxar API, showcasing high-resolution posters, full cast lists, ratings, and plot summaries:
+
+<p align="center">
+  <img src="./docs/images/douban_preview.jpg" alt="Douban Search Preview" width="850" style="border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);" />
+</p>
+
+- 🎞️ **Full Category Coverage**: Search movies, series, novels, and music albums simultaneously;
+- 🌟 **Dual-Column Visuals**: Search results on the left, high-res posters, director/cast, and full synopsis on the right;
+- ⌨️ **Flexible Views**: Press `⌘ + D` to toggle between compact single-column list and full dual-column detail panel.
+
+---
+
+### 3. 📖 Youdao Dictionary: English-Chinese Translation
+
+Native dictionary experience with UK/US phonetic transcriptions, categorized definitions, and authentic bilingual example sentences:
+
+<p align="center">
+  <img src="./docs/images/youdao_preview.jpg" alt="Youdao Dictionary Preview" width="850" style="border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);" />
+</p>
+
+- 🗣️ **Phonetics & Part of Speech**: Accurate British and American phonetic symbols with part-of-speech definitions;
+- 📝 **Contextual Example Sentences**: Rich real-world bilingual example sentences;
+- ⚡ **Instant Copy**: Press Enter to copy the primary translation directly to clipboard.
+
+---
+
+### 4. 📕 Xiaohongshu & 💾 Alipan Quick Search
+
+Leveraging Raycast Direct Arguments to accept keywords instantly, jumping straight to high-quality results:
+
+<p align="center">
+  <img src="./docs/images/quick_search_preview.jpg" alt="Quick Search Preview" width="850" style="border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);" />
+</p>
+
+- 💄 **Xiaohongshu Search**: Instant jump to outfit ideas, foodie spots, travel guides, and lifestyle notes;
+- ☁️ **Alipan Search**: Quick discovery of 4K films, lossless music, and educational courses on Alibaba Cloud Drive.
 
 ---
 
@@ -54,11 +103,11 @@ graph TD
     User([👤 User summons Raycast]) --> Input[Type query]
     
     subgraph Omni_Hub_Engine [Omni Hub Command Engine]
-        Input -->|Video Game Title| HLTB[HowLongToBeat Command]
-        Input -->|Movie / TV / Book| Douban[Douban Search Command]
-        Input -->|Word / Phrase| Youdao[Youdao Dictionary Command]
-        Input -->|Lifestyle / Notes| XHS[Xiaohongshu Quick Search]
-        Input -->|Cloud Drive Resource| Alipan[Alipan Quick Search]
+        Input -->|Video Game Title| HLTB[HowLongToBeat Command - Dedicated Icon]
+        Input -->|Movie / TV / Book| Douban[Douban Search Command - Dedicated Icon]
+        Input -->|Word / Phrase| Youdao[Youdao Dictionary Command - Dedicated Icon]
+        Input -->|Lifestyle / Notes| XHS[Xiaohongshu Quick Search - Dedicated Icon]
+        Input -->|Cloud Drive Resource| Alipan[Alipan Quick Search - Dedicated Icon]
     end
 
     subgraph Data_Layer [Services & Data Layer]
