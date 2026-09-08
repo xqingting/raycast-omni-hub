@@ -17,7 +17,7 @@
       "subtitle": "电影 / 电视剧 / 图书 / 音乐",
       "description": "实时检索豆瓣评分、演职员/作者阵容，支持快捷键 ⌘+D 展开双栏详情看板与海报",
       "mode": "view",
-      "icon": "assets/douban.png"
+      "icon": "douban.png"
     },
     {
       "name": "howlongtobeat",
@@ -25,7 +25,7 @@
       "subtitle": "游戏通关时长即时看板",
       "description": "实时查询全球游戏主线、全成就通关时长，原生双栏详细看板与 Steam 商店联动",
       "mode": "view",
-      "icon": "assets/hltb.png"
+      "icon": "hltb.png"
     },
     {
       "name": "youdao",
@@ -33,7 +33,7 @@
       "subtitle": "英汉双向即时互译",
       "description": "中英双向即时查词与发音释义，支持快捷复制与例句解析",
       "mode": "view",
-      "icon": "assets/youdao.png"
+      "icon": "youdao.png"
     },
     {
       "name": "xiaohongshu",
@@ -41,7 +41,7 @@
       "subtitle": "生活灵感与笔记探索",
       "description": "快捷检索小红书穿搭、美食、旅行攻略与生活笔记",
       "mode": "no-view",
-      "icon": "assets/xiaohongshu.png",
+      "icon": "xiaohongshu.png",
       "arguments": [
         {
           "name": "query",
@@ -57,7 +57,7 @@
       "subtitle": "影视与学习资源搜索",
       "description": "聚合检索阿里网盘影视、无损音乐与学习课件资料",
       "mode": "no-view",
-      "icon": "assets/alipan.png",
+      "icon": "alipan.png",
       "arguments": [
         {
           "name": "query",
