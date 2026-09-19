@@ -13,7 +13,6 @@ import { useState, useEffect, useCallback } from "react";
 interface DoubanItem {
   id: string;
   title: string;
-  originalTitle?: string;
   type: string;
   typeName: string;
   year?: string;
@@ -24,10 +23,117 @@ interface DoubanItem {
   coverUrl: string;
   url: string;
   abstract?: string;
+  abstract2?: string;
+}
+
+interface RawSearchItem {
+  tpl_name?: string;
+  title?: string;
+  url?: string;
+  cover_url?: string;
+  id?: number | string;
+  rating?: { value?: number; count?: number };
+  abstract?: string;
+  abstract_2?: string;
 }
 
 const USER_AGENT =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+// 豆瓣网页搜索接口（匿名可用），全部分类时并行请求后合并
+const CATEGORIES: Record<string, { path: string; cat: string; typeName: string }> = {
+  movie: { path: "movie", cat: "1002", typeName: "电影 / 剧集" },
+  book: { path: "book", cat: "1001", typeName: "图书" },
+  music: { path: "music", cat: "1003", typeName: "音乐" },
+};
+
+// 从搜索页 HTML 中提取 window.__DATA__ 内嵌 JSON（花括号配对，避免被后续脚本干扰）
+function extractWindowData(html: string): { items?: RawSearchItem[] } | null {
+  const startIdx = html.indexOf("window.__DATA__");
+  if (startIdx < 0) return null;
+  const braceStart = html.indexOf("{", startIdx);
+  if (braceStart < 0) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = braceStart; i < html.length; i++) {
+    const ch = html[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        try {
+          return JSON.parse(html.slice(braceStart, i + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function formatRating(rating?: { value?: number; count?: number }): string {
+  const value = rating?.value || 0;
+  const count = rating?.count || 0;
+  if (value <= 0) return "暂无评分";
+  const countStr =
+    count >= 10000 ? ` (${(count / 10000).toFixed(1)}万人)` : count > 0 ? ` (${count}人)` : "";
+  return `${value.toFixed(1)}分${countStr}`;
+}
+
+function parseItems(rawItems: RawSearchItem[], type: string, typeName: string): DoubanItem[] {
+  const parsed: DoubanItem[] = [];
+  for (const it of rawItems) {
+    if (!it || it.tpl_name === "search_more" || !it.url || !it.title) continue;
+
+    const sidMatch = String(it.url).match(/subject\/(\d+)/);
+    let title = it.title;
+    let year: string | undefined;
+    const yearMatch = title.match(/\((\d{4})\)\s*$/);
+    if (yearMatch) {
+      year = yearMatch[1];
+      title = title.replace(/\s*\(\d{4}\)\s*$/, "").trim();
+    }
+
+    parsed.push({
+      id: sidMatch ? sidMatch[1] : String(it.id ?? title),
+      title,
+      type,
+      typeName,
+      year,
+      rating: it.rating?.value || 0,
+      ratingCount: it.rating?.count || 0,
+      ratingStr: formatRating(it.rating),
+      cardSubtitle: it.abstract || "",
+      coverUrl: it.cover_url || "",
+      url: it.url,
+      abstract: it.abstract || "",
+      abstract2: it.abstract_2 || "",
+    });
+  }
+  return parsed;
+}
+
+async function searchCategory(query: string, key: string): Promise<DoubanItem[]> {
+  const meta = CATEGORIES[key];
+  const apiUrl = `https://search.douban.com/${meta.path}/subject_search?search_text=${encodeURIComponent(
+    query
+  )}&cat=${meta.cat}`;
+  const res = await fetch(apiUrl, { headers: { "User-Agent": USER_AGENT } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const html = await res.text();
+  const data = extractWindowData(html);
+  return parseItems(data?.items || [], key, meta.typeName);
+}
 
 export default function Command() {
   const [searchText, setSearchText] = useState("");
@@ -43,81 +149,32 @@ export default function Command() {
     }
 
     setIsLoading(true);
-    const qEncoded = encodeURIComponent(query.trim());
-    const apiUrl =
-      cat === "all"
-        ? `https://m.douban.com/rexxar/api/v2/search?q=${qEncoded}`
-        : `https://m.douban.com/rexxar/api/v2/search/${cat}?q=${qEncoded}`;
-
     try {
-      const res = await fetch(apiUrl, {
-        headers: {
-          "User-Agent": USER_AGENT,
-          Referer: "https://m.douban.com",
-          Accept: "application/json, text/plain, */*",
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-
-      const data = (await res.json()) as any;
-      let rawItems: any[] = [];
+      let parsed: DoubanItem[] = [];
       if (cat === "all") {
-        rawItems = data.subjects?.items || [];
-      } else {
-        rawItems = data.items || [];
-      }
-
-      const parsed: DoubanItem[] = [];
-      for (const it of rawItems) {
-        const t = it.target;
-        if (!t || !t.id) continue;
-        const sid = String(t.id);
-        const itemCat = it.target_type || cat;
-        const ratingVal = t.rating?.value || 0;
-        const count = t.rating?.count || 0;
-
-        let ratingStr = "暂无评分";
-        if (ratingVal > 0) {
-          const countStr =
-            count >= 10000
-              ? ` (${(count / 10000).toFixed(1)}万人)`
-              : count > 0
-              ? ` (${count}人)`
-              : "";
-          ratingStr = `${ratingVal.toFixed(1)}分${countStr}`;
+        const results = await Promise.allSettled([
+          searchCategory(query, "movie"),
+          searchCategory(query, "book"),
+          searchCategory(query, "music"),
+        ]);
+        const lists = results
+          .filter(
+            (r): r is PromiseFulfilledResult<DoubanItem[]> => r.status === "fulfilled"
+          )
+          .map((r) => r.value);
+        if (lists.length === 0) {
+          throw new Error("搜索请求失败");
         }
-
-        const urlCat =
-          itemCat === "tv"
-            ? "movie"
-            : ["movie", "book", "music"].includes(itemCat)
-            ? itemCat
-            : "www";
-        const webUrl =
-          urlCat === "www"
-            ? `https://www.douban.com/subject/${sid}/`
-            : `https://${urlCat}.douban.com/subject/${sid}/`;
-
-        parsed.push({
-          id: sid,
-          title: t.title || "未知条目",
-          originalTitle: t.original_title,
-          type: itemCat,
-          typeName: it.type_name || (itemCat === "movie" ? "电影" : itemCat === "book" ? "图书" : "音乐"),
-          year: t.year ? String(t.year) : undefined,
-          rating: ratingVal,
-          ratingCount: count,
-          ratingStr,
-          cardSubtitle: t.card_subtitle || "",
-          coverUrl: t.cover_url || "",
-          url: webUrl,
-          abstract: t.abstract || "",
-        });
+        // 三类结果交错合并，保证各类型都有曝光
+        const maxLen = Math.max(...lists.map((l) => l.length));
+        for (let i = 0; i < maxLen; i++) {
+          for (const l of lists) {
+            if (l[i]) parsed.push(l[i]);
+          }
+        }
+      } else {
+        parsed = await searchCategory(query, cat);
       }
-
       setItems(parsed);
     } catch (e: any) {
       showToast({
@@ -133,7 +190,7 @@ export default function Command() {
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchDouban(searchText, category);
-    }, 200);
+    }, 300);
     return () => clearTimeout(timer);
   }, [searchText, category, fetchDouban]);
 
@@ -180,7 +237,7 @@ ${item.coverUrl ? `![](${item.coverUrl})` : ""}
 ### 评分：⭐ ${item.ratingStr}
 **基本信息**：${item.cardSubtitle}
 
-${item.abstract ? `**简介**：\n> ${item.abstract}` : ""}
+${item.abstract2 ? `**演职员 / 详情**：\n> ${item.abstract2}` : ""}
 
 ---
 [🔗 在豆瓣网页中打开详情](${item.url})
@@ -188,8 +245,8 @@ ${item.abstract ? `**简介**：\n> ${item.abstract}` : ""}
 
           return (
             <List.Item
-              key={item.id}
-              id={item.id}
+              key={`${item.type}-${item.id}`}
+              id={`${item.type}-${item.id}`}
               icon={
                 item.coverUrl
                   ? { source: item.coverUrl, mask: Image.Mask.RoundedRectangle }
@@ -204,7 +261,7 @@ ${item.abstract ? `**简介**：\n> ${item.abstract}` : ""}
                         tag: {
                           value: item.typeName,
                           color:
-                            item.type === "movie" || item.type === "tv"
+                            item.type === "movie"
                               ? Color.Green
                               : item.type === "book"
                               ? Color.Orange

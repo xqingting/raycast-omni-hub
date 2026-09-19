@@ -9,6 +9,10 @@ import {
   Toast,
 } from "@raycast/api";
 import { useState, useEffect, useCallback } from "react";
+import { setDefaultResultOrder } from "node:dns";
+
+// 部分网络环境（如 fake-IP 代理）IPv6 不通，默认 verbatim 解析顺序会导致直连超时
+setDefaultResultOrder("ipv4first");
 
 interface HLTBGame {
   id: number;
