@@ -8,7 +8,7 @@ import {
   showToast,
   Toast,
 } from "@raycast/api";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 interface DoubanItem {
   id: string;
@@ -26,8 +26,41 @@ interface DoubanItem {
   abstract?: string;
 }
 
+interface DoubanRating {
+  value?: number;
+  count?: number;
+}
+
+interface DoubanTarget {
+  id?: string | number;
+  title?: string;
+  original_title?: string;
+  year?: string | number;
+  rating?: DoubanRating;
+  card_subtitle?: string;
+  cover_url?: string;
+  abstract?: string;
+}
+
+interface DoubanRawEntry {
+  target?: DoubanTarget;
+  target_type?: string;
+  type_name?: string;
+}
+
+interface DoubanResponse {
+  subjects?: {
+    items?: DoubanRawEntry[];
+  };
+  items?: DoubanRawEntry[];
+}
+
 const USER_AGENT =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === "AbortError";
+}
 
 export default function Command() {
   const [searchText, setSearchText] = useState("");
@@ -36,14 +69,26 @@ export default function Command() {
   const [isLoading, setIsLoading] = useState(false);
   const [isShowingDetail, setIsShowingDetail] = useState(false);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const requestIdRef = useRef(0);
+
   const fetchDouban = useCallback(async (query: string, cat: string) => {
-    if (!query.trim()) {
+    abortControllerRef.current?.abort();
+    const trimmed = query.trim();
+
+    if (!trimmed) {
+      requestIdRef.current += 1;
       setItems([]);
+      setIsLoading(false);
       return;
     }
 
+    const requestId = ++requestIdRef.current;
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsLoading(true);
-    const qEncoded = encodeURIComponent(query.trim());
+    const qEncoded = encodeURIComponent(trimmed);
     const apiUrl =
       cat === "all"
         ? `https://m.douban.com/rexxar/api/v2/search?q=${qEncoded}`
@@ -51,6 +96,7 @@ export default function Command() {
 
     try {
       const res = await fetch(apiUrl, {
+        signal: controller.signal,
         headers: {
           "User-Agent": USER_AGENT,
           Referer: "https://m.douban.com",
@@ -62,13 +108,18 @@ export default function Command() {
         throw new Error(`HTTP ${res.status}`);
       }
 
-      const data = (await res.json()) as any;
-      let rawItems: any[] = [];
-      if (cat === "all") {
-        rawItems = data.subjects?.items || [];
-      } else {
-        rawItems = data.items || [];
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error("豆瓣返回了非 JSON 响应（可能暂时触发了站点限制），请稍后重试或前往网页搜索");
       }
+
+      const data = (await res.json()) as DoubanResponse;
+      if (requestId !== requestIdRef.current || controller.signal.aborted) {
+        return;
+      }
+
+      const rawItems: DoubanRawEntry[] =
+        cat === "all" ? data.subjects?.items || [] : data.items || [];
 
       const parsed: DoubanItem[] = [];
       for (const it of rawItems) {
@@ -119,22 +170,31 @@ export default function Command() {
       }
 
       setItems(parsed);
-    } catch (e: any) {
-      showToast({
+    } catch (e: unknown) {
+      if (isAbortError(e) || requestId !== requestIdRef.current || controller.signal.aborted) {
+        return;
+      }
+      const message = e instanceof Error ? e.message : String(e);
+      await showToast({
         style: Toast.Style.Failure,
         title: "搜索请求失败",
-        message: String(e.message || e),
+        message,
       });
     } finally {
-      setIsLoading(false);
+      if (requestId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchDouban(searchText, category);
+      void fetchDouban(searchText, category);
     }, 200);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      abortControllerRef.current?.abort();
+    };
   }, [searchText, category, fetchDouban]);
 
   const fallbackSearchUrl = `https://www.douban.com/search?q=${encodeURIComponent(searchText)}`;
